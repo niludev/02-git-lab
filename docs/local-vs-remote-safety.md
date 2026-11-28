@@ -2,6 +2,8 @@
 
 Two safety notes after practicing merge, rebase, and reset in a real repo.
 
+Related guide: [01-git-merge-rebase-reset-revert.md](01-git-merge-rebase-reset-revert.md).
+
 ---
 
 ## 1. Two places exist
@@ -39,7 +41,7 @@ Your branch is ahead of 'origin/main' by 2 commits.
 
 ## 2. Note 1: You practiced in your real repo
 
-The lab said to create a new, throwaway folder (`~/conflict-lab`). Practicing happened inside the real DevOps repo instead. That repo has study notes, test files, and an `origin` on GitHub.
+The lab said to create a new, throwaway folder (`~/git-lab`). Practicing happened inside the real DevOps repo instead. That repo has study notes, test files, and an `origin` on GitHub.
 
 ### Why does it matter?
 
@@ -142,7 +144,102 @@ git init -b main
 
 ---
 
-## 7. Quick summary
+## 7. Pushing a feature branch and merging it into `main`
+
+The normal order of work:
+
+```
+commit -> push feature -> Pull Request (or local merge) -> pull main -> delete feature
+```
+
+### Step 0: check the state first
+
+```bash
+git status
+git log origin/main..HEAD --oneline    # commits that are not pushed yet
+```
+
+If `main` has local practice commits and `feature` is built on top of them, pushing `feature` sends those commits too. Clean them first (section 5) if you do not want them on GitHub.
+
+### Step 1: commit what is left
+
+```bash
+git add .
+git commit -m "descriptive message"
+```
+
+### Step 2: push `feature`
+
+```bash
+git push -u origin feature
+```
+
+| Part | Meaning |
+|---|---|
+| `origin` | GitHub |
+| `feature` | The branch name |
+| `-u` | Remember which remote branch this branch tracks. After this, plain `git push` is enough |
+
+Because this is a new branch that was never pushed, no `--force` is needed.
+
+### Step 3: merge into `main` (two ways)
+
+#### Way A: merge locally
+
+```bash
+git switch main
+git pull                        # get the latest from GitHub
+git merge --no-ff feature       # merge, with a merge commit
+git push                        # send it
+```
+
+#### Way B: Pull Request on GitHub (recommended for a portfolio)
+
+| Step | Action |
+|---|---|
+| 1 | Open the repo on GitHub. A **Compare & pull request** button appears for `feature` |
+| 2 | Base: `main`, compare: `feature`. Write a title and description |
+| 3 | **Create pull request** |
+| 4 | Read the changes (Files changed tab) |
+| 5 | **Merge pull request** (the default creates a merge commit, like `--no-ff`) |
+
+Then sync your local repo:
+
+```bash
+git switch main
+git pull
+```
+
+| | Way A | Way B (PR) |
+|---|---|---|
+| Speed | Faster | A few more clicks |
+| History on GitHub | A merge commit without explanation | A PR with a title and description (more professional) |
+| Habit | Good for practice | **What companies use** |
+
+### Step 4: clean up after the merge
+
+```bash
+git branch -d feature                 # delete locally
+git push origin --delete feature      # delete on GitHub (or the Delete branch button in the PR)
+```
+
+| Command | Difference |
+|---|---|
+| `-d` | Deletes only if the branch was merged (safe) |
+| `-D` | Deletes by force |
+
+### If something goes wrong
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `push` rejected | GitHub has commits that you do not have | `git pull`, then `push` again |
+| Conflict during merge | Both changed the same line | Fix the file, `git add`, `git commit` |
+| You want to cancel the merge | | `git merge --abort` |
+| You merged locally and want to go back (not pushed) | | `git reset --hard HEAD~1` |
+
+---
+
+## 8. Quick summary
 
 | Question | Answer |
 |---|---|
@@ -170,3 +267,6 @@ git init -b main
 | `git reset --hard origin/main` | Makes local `main` identical to GitHub (discards local commits) |
 | `git branch -D feature` | Force-deletes the local branch `feature` |
 | `git fetch` | Updates `origin/main` without changing your files |
+| `git push -u origin feature` | Pushes a new branch and sets it to track the remote |
+| `git push origin --delete feature` | Deletes the branch on GitHub |
+| `git branch -d feature` | Deletes a merged local branch |
